@@ -45,7 +45,11 @@ async function seed() {
       skipDuplicates: true,
     });
     await transaction.privateTransferService.createMany({
-      data: defaultPrivateServices.map((service, sortOrder) => ({ ...service, sortOrder })),
+      data: defaultPrivateServices.map((service, sortOrder) => ({
+        ...service,
+        startTimes: JSON.stringify(service.startTimes),
+        sortOrder,
+      })),
       skipDuplicates: true,
     });
     await transaction.transferLocation.createMany({

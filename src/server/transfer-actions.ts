@@ -149,6 +149,15 @@ function normalizeStartTimes(value: unknown) {
   return [...new Set(times)].sort();
 }
 
+function parseStartTimes(value: string) {
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((time): time is string => typeof time === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 function assertBoolean(value: unknown, label: string): value is boolean {
   if (typeof value !== "boolean") throw new Error(`${label} must be enabled or disabled.`);
   return value;
@@ -164,7 +173,11 @@ async function ensureTransferCatalog() {
       skipDuplicates: true,
     });
     await transaction.privateTransferService.createMany({
-      data: defaultPrivateServices.map((service, sortOrder) => ({ ...service, sortOrder })),
+      data: defaultPrivateServices.map((service, sortOrder) => ({
+        ...service,
+        startTimes: JSON.stringify(service.startTimes),
+        sortOrder,
+      })),
       skipDuplicates: true,
     });
     await transaction.transferLocation.createMany({
@@ -357,7 +370,7 @@ export async function getTransferDashboardData(): Promise<
         passengerLimit: service.passengerLimit,
         duration: service.duration,
         durationFr: service.durationFr,
-        startTimes: service.startTimes,
+        startTimes: parseStartTimes(service.startTimes),
         image: service.image,
         imageAlt: service.imageAlt,
         imageAltFr: service.imageAltFr,
@@ -467,7 +480,7 @@ export async function getPublicTransferCatalog() {
       descriptionFr: service.descriptionFr || service.description,
       durationFr: service.durationFr || service.duration,
       imageAltFr: service.imageAltFr || service.imageAlt,
-      startTimes: service.startTimes,
+      startTimes: parseStartTimes(service.startTimes),
     })),
     locations: locations.map((location) => ({
       ...location,
@@ -529,7 +542,7 @@ export async function savePrivateTransferService(input: PrivateServiceInput) {
     passengerLimit: cleanInteger(input.passengerLimit, "Passenger limit", 1, 100),
     duration: cleanText(input.duration, "Duration", 80),
     durationFr: cleanText(input.durationFr, "French duration", 80),
-    startTimes: normalizeStartTimes(input.startTimes),
+    startTimes: JSON.stringify(normalizeStartTimes(input.startTimes)),
     image: cleanText(input.image, "Image", 1000, false),
     imageAlt: cleanText(input.imageAlt, "Image description", 240, false),
     imageAltFr: cleanText(input.imageAltFr, "French image description", 240, false),
@@ -548,7 +561,10 @@ export async function savePrivateTransferService(input: PrivateServiceInput) {
     : await prisma.privateTransferService.create({ data });
   revalidatePath("/dashboard/transfers");
   revalidatePath("/", "page");
-  return service as PrivateServiceData;
+  return {
+    ...service,
+    startTimes: parseStartTimes(service.startTimes),
+  } as PrivateServiceData;
 }
 
 export async function deletePrivateTransferService(id: string) {
@@ -694,7 +710,8 @@ export async function createTransferRequest(input: TransferRequestInput) {
     if (passengerCount > service.passengerLimit) {
       throw new Error(`This service can carry up to ${service.passengerLimit} passengers.`);
     }
-    if (service.startTimes.length > 0 && !service.startTimes.includes(serviceTime)) {
+    const startTimes = parseStartTimes(service.startTimes);
+    if (startTimes.length > 0 && !startTimes.includes(serviceTime)) {
       throw new Error("Choose one of the available start times for this activity.");
     }
     const alreadyReserved = await prisma.transferRequest.findFirst({
