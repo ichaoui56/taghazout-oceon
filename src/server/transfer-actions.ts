@@ -194,7 +194,7 @@ async function ensureTransferCatalog() {
 
 export async function signInTransferDashboard(usernameInput: string, password: string) {
   if (!process.env.DATABASE_URL) {
-    return { ok: false as const, message: "Dashboard sign-in requires a configured PostgreSQL database." };
+    return { ok: false as const, message: "Dashboard sign-in requires a configured MySQL DATABASE_URL." };
   }
   if (
     typeof usernameInput !== "string" ||
@@ -239,7 +239,7 @@ export async function updateMyDashboardAccount(
   passwordConfirmation: string,
 ) {
   const sessionUser = await requireDashboardAccess();
-  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured PostgreSQL database.");
+  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured MySQL DATABASE_URL.");
   if (typeof currentPassword !== "string" || !currentPassword || currentPassword.length > 512) {
     throw new Error("Enter your current password to confirm these changes.");
   }
@@ -325,7 +325,7 @@ export async function getTransferDashboardData(): Promise<
   if (!user) return { authorized: false };
 
   if (!process.env.DATABASE_URL) {
-    throw new Error("Set DATABASE_URL to your PostgreSQL connection string before opening the dashboard.");
+    throw new Error("Set DATABASE_URL to your MySQL connection string before opening the dashboard.");
   }
   await ensureTransferCatalog();
   const [routes, services, locations, requests] = await Promise.all([
