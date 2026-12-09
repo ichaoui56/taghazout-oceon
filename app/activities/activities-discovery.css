@@ -82,10 +82,10 @@
 .activity-experience-card__copy { min-width: 0; }
 .activity-experience-card__copy h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.5vw, 1.45rem); font-weight: 900; line-height: 1; }
 .activity-experience-card__copy p { max-width: 28rem; margin-top: 0.32rem; color: #456577; font-size: 0.68rem; line-height: 1.35; }
-.activity-experience-card__button { display: inline-flex; min-height: 2.2rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid #178ce0; border-radius: 99px; padding: 0.4rem 0.75rem; color: #0879bd; font-size: 0.63rem; font-weight: 850; white-space: nowrap; transition: background 180ms ease, color 180ms ease, transform 180ms ease; }
-.activity-experience-card:hover .activity-experience-card__button { background: #078bd0; color: white; }
-.activity-experience-card__button > span { transition: transform 180ms ease; }
-.activity-experience-card:hover .activity-experience-card__button > span { transform: translateX(3px); }
+.activity-experience-card__actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: stretch; gap: 0.35rem; }
+.activity-experience-card__reserve { display: inline-flex; min-height: 2.2rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid #078db7; border-radius: 99px; background: #078db7; padding: 0.4rem 0.75rem; color: white; font: inherit; font-size: 0.63rem; font-weight: 850; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 180ms ease, color 180ms ease, transform 180ms ease; }
+.activity-experience-card__reserve > span { transition: transform 180ms ease; }
+.activity-experience-card:hover .activity-experience-card__reserve > span { transform: translateX(3px); }
 .activity-experience-card__link:focus-visible { outline: 3px solid #18bce8; outline-offset: 3px; }
 .activity-explorer__empty { padding: 3rem 1rem; border: 1px dashed rgb(7 93 131 / 30%); border-radius: 1rem; text-align: center; }
 .activity-explorer__empty h3 { font-family: var(--font-display); font-size: 1.5rem; }
@@ -145,7 +145,7 @@
   .activity-experience-card__body { min-height: 5.4rem; padding: 0.75rem; }
   .activity-experience-card__copy h3 { font-size: 1.35rem; }
   .activity-experience-card__copy p { font-size: 0.72rem; }
-  .activity-experience-card__button { min-height: 2.05rem; padding-inline: 0.6rem; font-size: 0.6rem; }
+  .activity-experience-card__reserve { min-height: 2.05rem; padding-inline: 0.6rem; font-size: 0.6rem; }
   .activities-final-cta { min-height: 16rem; padding-block: 1rem; }
   .activities-final-cta__content { width: calc(100% - 2rem); }
   .activities-final-cta h2 { font-size: clamp(2.35rem, 9vw, 3.2rem); }
@@ -164,6 +164,6 @@
   .activities-button,
   .activity-experience-card,
   .activity-experience-card__image img,
-  .activity-experience-card__button,
-  .activity-experience-card__button > span { transition: none; }
+  .activity-experience-card__reserve,
+  .activity-experience-card__reserve > span { transition: none; }
 }

@@ -3,8 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Nav from "../../../src/components/Nav";
-import ActivityExperienceDetail from "../../../src/components/ActivityExperienceDetail";
-import { getActivityExperience } from "../../../src/activity-experiences";
 import { getActivityImageUrl } from "../../../src/activities";
 import { getPublicActivityCatalog } from "../../../src/server/activity-catalog";
 import { getLocale } from "../../../src/server/locale";
@@ -24,23 +22,8 @@ export async function generateMetadata({ params }: ActivityPageProps): Promise<M
   const [catalog, locale, settings] = await Promise.all([getPublicActivityCatalog(), getLocale(), getSiteSeoSettings()]);
   const activities = localizeTree(catalog, locale);
   const activity = activities.find((item) => item.slug === slug);
-  const experience = getActivityExperience(slug);
 
-  if (!activity) {
-    if (experience) {
-      const copy = {
-        title: experience.title[locale],
-        summary: experience.summary[locale],
-      };
-      return {
-        title: copy.title,
-        description: copy.summary,
-        alternates: { canonical: `/activities/${slug}` },
-        openGraph: { type: "website", title: copy.title, description: copy.summary, images: [getActivityImageUrl(experience.image, 1200)] },
-      };
-    }
-    return { title: translate(locale, "Activity not found") };
-  }
+  if (!activity) return { title: translate(locale, "Activity not found") };
 
   return {
     title: activity.title,
@@ -76,11 +59,7 @@ export default async function ActivityDetailPage({ params }: ActivityPageProps) 
   const t = (phrase: string) => translate(locale, phrase);
   const activity = activities.find((item) => item.slug === slug);
 
-  if (!activity) {
-    const experience = getActivityExperience(slug);
-    if (experience) return <ActivityExperienceDetail experience={experience} locale={locale} />;
-    notFound();
-  }
+  if (!activity) notFound();
 
   const moreActivities = activities
     .filter((item) => item.slug !== activity.slug)
@@ -141,7 +120,7 @@ export default async function ActivityDetailPage({ params }: ActivityPageProps) 
                   {activity.pickup && <p className="activity-booking-card__pickup"><span aria-hidden="true">⌖</span> {t(activity.pickup)}</p>}
                   {activity.reservation && (
                     <ActivityReserveButton activity={activity} className="button-signal activity-detail__cta">
-                      {t("Build a reservation request")} <span aria-hidden="true">↗</span>
+                      {locale === "fr" ? "Réserver cette activité" : "Reserve this activity"} <span aria-hidden="true">↗</span>
                     </ActivityReserveButton>
                   )}
 

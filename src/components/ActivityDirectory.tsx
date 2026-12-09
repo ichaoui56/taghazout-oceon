@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import type { Activity } from "../activities";
-import type { ActivityExperience } from "../activity-experiences";
 import type { Locale } from "../i18n";
 import ActivityExperienceCard from "./ActivityExperienceCard";
 
-export default function ActivityDirectory({ activities, experiences, locale }: { activities: Activity[]; experiences: ActivityExperience[]; locale: Locale }) {
+export default function ActivityDirectory({ activities, locale }: { activities: Activity[]; locale: Locale }) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
-  const categories = ["All", ...new Set(experiences.map((experience) => experience.category[locale]))];
+  const categories = ["All", ...new Set(activities.map((activity) => activity.category))];
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -19,14 +18,10 @@ export default function ActivityDirectory({ activities, experiences, locale }: {
   }, []);
 
   const query = searchTerm.trim().toLocaleLowerCase(locale);
-  const filteredExperiences = experiences.filter((experience) => {
-    const copy = {
-      title: experience.title[locale],
-      category: experience.category[locale],
-      summary: experience.summary[locale],
-    };
-    const matchesCategory = activeCategory === "All" || copy.category === activeCategory;
-    const matchesSearch = !query || [copy.title, copy.category, copy.summary].some((value) => value.toLocaleLowerCase(locale).includes(query));
+  const filteredActivities = activities.filter((activity) => {
+    const matchesCategory = activeCategory === "All" || activity.category === activeCategory;
+    const matchesSearch = !query || [activity.title, activity.category, activity.summary]
+      .some((value) => value.toLocaleLowerCase(locale).includes(query));
     return matchesCategory && matchesSearch;
   });
 
@@ -60,19 +55,14 @@ export default function ActivityDirectory({ activities, experiences, locale }: {
       </div>
 
       <p className="activity-explorer__count" aria-live="polite">
-        <strong>{String(filteredExperiences.length).padStart(2, "0")}</strong>
+        <strong>{String(filteredActivities.length).padStart(2, "0")}</strong>
         {locale === "fr" ? " expériences à découvrir" : " experiences to explore"}
       </p>
 
-      {filteredExperiences.length ? (
+      {filteredActivities.length ? (
         <div className="activity-experience-grid">
-          {filteredExperiences.map((experience) => (
-            <ActivityExperienceCard
-              key={experience.slug}
-              experience={experience}
-              activity={activities.find((activity) => activity.slug === experience.slug)}
-              locale={locale}
-            />
+          {filteredActivities.map((activity) => (
+            <ActivityExperienceCard key={activity.slug} activity={activity} locale={locale} />
           ))}
         </div>
       ) : (

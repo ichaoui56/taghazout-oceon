@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getActivityImageUrl, type Activity } from "../activities";
-import type { ActivityExperience } from "../activity-experiences";
 import type { Locale } from "../i18n";
+import ActivityReserveButton from "./ActivityReserveButton";
 
 function CategoryIcon({ kind }: { kind: string }) {
   return (
@@ -18,32 +18,53 @@ function CategoryIcon({ kind }: { kind: string }) {
   );
 }
 
-export default function ActivityExperienceCard({ experience, activity, locale }: { experience: ActivityExperience; activity?: Activity; locale: Locale }) {
-  const copy = {
-    title: experience.title[locale],
-    category: experience.category[locale],
-    summary: experience.summary[locale],
-    imageAlt: experience.imageAlt[locale],
-  };
-  const image = activity?.image ?? experience.image;
-  const imageAlt = activity?.imageAlt ?? copy.imageAlt;
+export default function ActivityExperienceCard({ activity, locale }: { activity: Activity; locale: Locale }) {
+  const router = useRouter();
+  const kind = /quad|buggy/i.test(activity.slug)
+    ? "quad"
+    : /camel/i.test(activity.slug)
+      ? "camel"
+      : /boat|fishing/i.test(activity.slug)
+        ? "boat"
+        : /hiking|sahara/i.test(activity.slug)
+          ? "hike"
+          : /yoga/i.test(activity.slug)
+            ? "yoga"
+            : /cook/i.test(activity.slug)
+              ? "cooking"
+              : /desert/i.test(activity.slug)
+                ? "desert"
+                : "hike";
+  const image = activity.image;
+  const imageAlt = activity.imageAlt;
+
+  const detailHref = `/activities/${activity.slug}`;
 
   return (
-    <article className="activity-experience-card">
-      <Link href={`/activities/${experience.slug}`} className="activity-experience-card__link" aria-label={`${locale === "fr" ? "Découvrir" : "Learn more about"} ${copy.title}`}>
-        <figure className="activity-experience-card__image">
-          <img src={getActivityImageUrl(image, 1100)} alt={imageAlt} loading="lazy" decoding="async" />
-          <span className="activity-experience-card__icon"><CategoryIcon kind={experience.icon} /></span>
-          <span className="activity-experience-card__category">{copy.category}</span>
-        </figure>
-        <div className="activity-experience-card__body">
-          <div className="activity-experience-card__copy">
-            <h3>{copy.title}</h3>
-            <p>{copy.summary}</p>
-          </div>
-          <span className="activity-experience-card__button">{locale === "fr" ? "En savoir plus" : "Learn More"}<span aria-hidden="true">→</span></span>
+    <article
+      className="activity-experience-card"
+      onClick={(event) => {
+        if (!(event.target as HTMLElement).closest("a, button")) router.push(detailHref);
+      }}
+    >
+      <figure className="activity-experience-card__image">
+        <img src={getActivityImageUrl(image, 1100)} alt={imageAlt} loading="lazy" decoding="async" />
+        <span className="activity-experience-card__icon"><CategoryIcon kind={kind} /></span>
+        <span className="activity-experience-card__category">{activity.category}</span>
+      </figure>
+      <div className="activity-experience-card__body">
+        <div className="activity-experience-card__copy">
+          <h3>{activity.title}</h3>
+          <p>{activity.summary}</p>
         </div>
-      </Link>
+        <div className="activity-experience-card__actions">
+          {activity.reservation && (
+            <ActivityReserveButton activity={activity} className="activity-experience-card__reserve">
+              {locale === "fr" ? "Réserver" : "Reserve"}<span aria-hidden="true">↗</span>
+            </ActivityReserveButton>
+          )}
+        </div>
+      </div>
     </article>
   );
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Nav from "../../src/components/Nav";
 import ActivityDirectory from "../../src/components/ActivityDirectory";
 import { getActivityImageUrl } from "../../src/activities";
-import { activityExperiences } from "../../src/activity-experiences";
 import { connection } from "next/server";
 import { getPublicActivityCatalog } from "../../src/server/activity-catalog";
 import { getLocale } from "../../src/server/locale";
@@ -30,7 +29,7 @@ export default async function ActivitiesPage() {
   if (process.env.DATABASE_URL) await connection();
   const [catalog, locale] = await Promise.all([getPublicActivityCatalog(), getLocale()]);
   const allActivities = localizeTree(catalog, locale);
-  const heroActivity = allActivities.find((activity) => activity.slug === "quad-biking");
+  const heroActivity = allActivities.find((activity) => activity.slug === "quad-biking") ?? allActivities[0];
   const french = locale === "fr";
 
   return (
@@ -38,7 +37,7 @@ export default async function ActivitiesPage() {
       <Nav />
       <main className="activities-discovery-main">
         <section className="activities-hero" aria-labelledby="activities-title">
-          <img className="activities-hero__image" src={getActivityImageUrl(heroActivity?.image ?? activityExperiences[0].image, 1800)} alt={heroActivity?.imageAlt ?? activityExperiences[0].imageAlt[locale]} fetchPriority="high" />
+          <img className="activities-hero__image" src={heroActivity ? getActivityImageUrl(heroActivity.image, 1800) : ""} alt={heroActivity?.imageAlt ?? "Taghazout activities"} fetchPriority="high" />
           <div className="activities-hero__shade" />
           <div className="activities-hero__content">
             <p className="activities-eyebrow">{french ? "BIEN PLUS QUE LE SURF" : "MORE THAN JUST SURFING"}</p>
@@ -63,7 +62,7 @@ export default async function ActivitiesPage() {
               </div>
             </header>
 
-            <ActivityDirectory activities={allActivities} experiences={activityExperiences} locale={locale} />
+            <ActivityDirectory activities={allActivities} locale={locale} />
           </div>
         </section>
 
