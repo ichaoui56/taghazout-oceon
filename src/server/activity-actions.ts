@@ -167,12 +167,6 @@ function parseActivity(value: unknown): Activity {
   if (!Array.isArray(faqInput) || faqInput.length > 20) throw new Error("Add up to 20 frequently asked questions.");
   const faqs = faqInput.map((item, index) => {
     const faq = record(item, `FAQ ${index + 1}`);
-    const url = text(faq.url, `FAQ ${index + 1} URL`, 1200);
-    try {
-      if (new URL(url).protocol !== "https:") throw new Error();
-    } catch {
-      throw new Error(`FAQ ${index + 1} URL must be a valid HTTPS link.`);
-    }
     return {
       question: text(faq.question, `FAQ ${index + 1} question`, 240),
       answer: text(faq.answer, `FAQ ${index + 1} answer`, 1500),
