@@ -96,7 +96,7 @@ model PrivateTransferService {
   passengerLimit Int                @default(8)
   duration       String             @default("À définir")
   durationFr     String             @default("")
-  startTimes     String[]           @default([])
+  startTimes     Json
   image          String             @default("")
   imageAlt       String             @default("")
   imageAltFr     String             @default("")

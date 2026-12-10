@@ -149,13 +149,9 @@ function normalizeStartTimes(value: unknown) {
   return [...new Set(times)].sort();
 }
 
-function parseStartTimes(value: string) {
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.filter((time): time is string => typeof time === "string") : [];
-  } catch {
-    return [];
-  }
+function readStartTimes(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((time): time is string => typeof time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time));
 }
 
 function assertBoolean(value: unknown, label: string): value is boolean {
@@ -175,7 +171,7 @@ async function ensureTransferCatalog() {
     await transaction.privateTransferService.createMany({
       data: defaultPrivateServices.map((service, sortOrder) => ({
         ...service,
-        startTimes: JSON.stringify(service.startTimes),
+        startTimes: service.startTimes,
         sortOrder,
       })),
       skipDuplicates: true,
@@ -194,7 +190,7 @@ async function ensureTransferCatalog() {
 
 export async function signInTransferDashboard(usernameInput: string, password: string) {
   if (!process.env.DATABASE_URL) {
-    return { ok: false as const, message: "Dashboard sign-in requires a configured MySQL DATABASE_URL." };
+    return { ok: false as const, message: "Dashboard sign-in requires a configured PostgreSQL DATABASE_URL." };
   }
   if (
     typeof usernameInput !== "string" ||
@@ -239,7 +235,7 @@ export async function updateMyDashboardAccount(
   passwordConfirmation: string,
 ) {
   const sessionUser = await requireDashboardAccess();
-  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured MySQL DATABASE_URL.");
+  if (!process.env.DATABASE_URL) throw new Error("Account settings require a configured PostgreSQL DATABASE_URL.");
   if (typeof currentPassword !== "string" || !currentPassword || currentPassword.length > 512) {
     throw new Error("Enter your current password to confirm these changes.");
   }
@@ -325,7 +321,7 @@ export async function getTransferDashboardData(): Promise<
   if (!user) return { authorized: false };
 
   if (!process.env.DATABASE_URL) {
-    throw new Error("Set DATABASE_URL to your MySQL connection string before opening the dashboard.");
+    throw new Error("Set DATABASE_URL to your PostgreSQL connection string before opening the dashboard.");
   }
   await ensureTransferCatalog();
   const [routes, services, locations, requests] = await Promise.all([
@@ -370,7 +366,7 @@ export async function getTransferDashboardData(): Promise<
         passengerLimit: service.passengerLimit,
         duration: service.duration,
         durationFr: service.durationFr,
-        startTimes: parseStartTimes(service.startTimes),
+        startTimes: readStartTimes(service.startTimes),
         image: service.image,
         imageAlt: service.imageAlt,
         imageAltFr: service.imageAltFr,
@@ -480,7 +476,7 @@ export async function getPublicTransferCatalog() {
       descriptionFr: service.descriptionFr || service.description,
       durationFr: service.durationFr || service.duration,
       imageAltFr: service.imageAltFr || service.imageAlt,
-      startTimes: parseStartTimes(service.startTimes),
+      startTimes: readStartTimes(service.startTimes),
     })),
     locations: locations.map((location) => ({
       ...location,
@@ -542,7 +538,7 @@ export async function savePrivateTransferService(input: PrivateServiceInput) {
     passengerLimit: cleanInteger(input.passengerLimit, "Passenger limit", 1, 100),
     duration: cleanText(input.duration, "Duration", 80),
     durationFr: cleanText(input.durationFr, "French duration", 80),
-    startTimes: JSON.stringify(normalizeStartTimes(input.startTimes)),
+    startTimes: normalizeStartTimes(input.startTimes),
     image: cleanText(input.image, "Image", 1000, false),
     imageAlt: cleanText(input.imageAlt, "Image description", 240, false),
     imageAltFr: cleanText(input.imageAltFr, "French image description", 240, false),
@@ -563,7 +559,7 @@ export async function savePrivateTransferService(input: PrivateServiceInput) {
   revalidatePath("/", "page");
   return {
     ...service,
-    startTimes: parseStartTimes(service.startTimes),
+    startTimes: readStartTimes(service.startTimes),
   } as PrivateServiceData;
 }
 
@@ -710,7 +706,7 @@ export async function createTransferRequest(input: TransferRequestInput) {
     if (passengerCount > service.passengerLimit) {
       throw new Error(`This service can carry up to ${service.passengerLimit} passengers.`);
     }
-    const startTimes = parseStartTimes(service.startTimes);
+    const startTimes = readStartTimes(service.startTimes);
     if (startTimes.length > 0 && !startTimes.includes(serviceTime)) {
       throw new Error("Choose one of the available start times for this activity.");
     }
