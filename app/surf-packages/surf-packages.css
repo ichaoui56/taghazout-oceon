@@ -434,7 +434,12 @@
 }
 
 .surf-offer-card__price--quote strong {
-  font-size: clamp(1.45rem, 1.8vw, 1.9rem);
+  max-width: 100%;
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .surf-offer-card .surf-button--deep {
@@ -818,7 +823,7 @@
   }
 
   .surf-offer-card__price--quote strong {
-    font-size: 1.8rem;
+    font-size: 1rem;
   }
 
   .surf-offer-card .surf-button--deep {
