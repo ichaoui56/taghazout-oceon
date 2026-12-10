@@ -27,15 +27,18 @@ function CustomerBookingTable({ reservations }: { reservations: CustomerReservat
   return (
     <div className="transfer-table-wrap">
       <table className="transfer-table">
-        <thead><tr><th>Reservation</th><th>Type</th><th>Booking date</th><th>Guests</th><th>Total</th><th>Status</th></tr></thead>
+        <thead><tr><th>Reservation</th><th>Type</th><th>Booking dates</th><th>Guests</th><th>Total</th><th>Status</th></tr></thead>
         <tbody>
           {reservations.map((reservation) => (
             <tr key={reservation.id}>
               <td><strong>{reservation.title}</strong></td>
               <td>{sourceLabel(reservation.source)}</td>
-              <td><strong>{formatDate(reservation.bookingDate)}</strong><small>{reservation.bookingTime || "Time not set"}</small></td>
+              <td>
+                <strong>{reservation.bookingEndDate ? `${formatDate(reservation.bookingDate)} – ${formatDate(reservation.bookingEndDate)}` : formatDate(reservation.bookingDate)}</strong>
+                {reservation.bookingTime && <small>{reservation.bookingTime}</small>}
+              </td>
               <td>{reservation.guests}</td>
-              <td><strong>{formatCurrency(reservation.estimatedTotal, reservation.currency)}</strong></td>
+              <td><strong>{reservation.estimatedTotal === null ? "Price to confirm" : formatCurrency(reservation.estimatedTotal, reservation.currency)}</strong></td>
               <td><span className={`transfer-status ${statusClass(reservation.status)}`}>{reservation.status}</span></td>
             </tr>
           ))}

@@ -24,17 +24,26 @@ function formatCurrency(value: number, currency: string) {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
 }
 
+function formatPrice(value: number | null, currency: string) {
+  return value === null ? "Price to confirm" : formatCurrency(value, currency);
+}
+
 function formatDay(value: string) {
   return new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${value}T00:00:00.000Z`));
 }
 
+function formatStay(startDate: string, endDate: string | null) {
+  const start = formatDay(startDate);
+  return !endDate || startDate === endDate ? start : `${start} – ${formatDay(endDate)}`;
+}
+
 function groupByBookingDay(items: ManagedSurfPackageReservation[]): ReservationGroup[] {
   const grouped = new Map<string, ManagedSurfPackageReservation[]>();
-  for (const item of [...items].sort((first, second) => second.bookingDate.localeCompare(first.bookingDate) || first.bookingTime.localeCompare(second.bookingTime))) {
-    const day = grouped.get(item.bookingDate) ?? [];
+  for (const item of [...items].sort((first, second) => second.startDate.localeCompare(first.startDate))) {
+    const day = grouped.get(item.startDate) ?? [];
     day.push(item);
-    grouped.set(item.bookingDate, day);
+    grouped.set(item.startDate, day);
   }
   return [...grouped].map(([date, dayItems]) => ({ date, items: dayItems }));
 }
@@ -89,13 +98,13 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
   const filteredItems = items.filter((item) => {
     if (statusFilter !== "ALL" && item.status !== statusFilter) return false;
     if (invalidDateRange) return false;
-    if (fromDate && item.bookingDate < fromDate) return false;
-    if (toDate && item.bookingDate > toDate) return false;
+    if (fromDate && (item.endDate ?? item.startDate) < fromDate) return false;
+    if (toDate && item.startDate > toDate) return false;
     if (!normalizedSearch) return true;
-    return [item.packageTitle, item.customerName, item.customerPhone, item.customerEmail ?? "", item.notes ?? "", item.bookingTime, item.status]
+    return [item.packageTitle, item.customerName, item.customerPhone, item.customerEmail ?? "", item.notes ?? "", item.startDate, item.endDate ?? "", item.status]
       .some((value) => value.toLocaleLowerCase().includes(normalizedSearch));
   });
-  const sortedItems = [...filteredItems].sort((first, second) => second.bookingDate.localeCompare(first.bookingDate) || first.bookingTime.localeCompare(second.bookingTime));
+  const sortedItems = [...filteredItems].sort((first, second) => second.startDate.localeCompare(first.startDate));
   const groups = groupByBookingDay(filteredItems);
   const pages = paginateGroups(groups, pageSize);
   const pageCount = Math.max(1, view === "cards" ? pages.length : Math.ceil(filteredItems.length / pageSize));
@@ -156,7 +165,7 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
       <article className={`transfer-request-card${item.status === "NEW" ? " is-new" : ""}`} key={item.id}>
         <div className="transfer-request-card__open" style={{ cursor: "default" }}>
           <span className="transfer-request-card__topline">
-            <span className="transfer-request-card__time"><span aria-hidden="true">◷</span>{item.bookingTime}</span>
+            <span className="transfer-request-card__time"><span aria-hidden="true">◷</span>{formatStay(item.startDate, item.endDate)}</span>
             <span className={`transfer-status transfer-status--${item.status.toLowerCase()}`}>{statuses.find((status) => status.value === item.status)?.label}</span>
           </span>
           <span className="transfer-request-card__guest">
@@ -165,13 +174,12 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
           </span>
           <span className="transfer-request-card__service">
             <strong>{item.packageTitle}</strong>
-            <small>{formatDay(item.bookingDate)}</small>
             {item.notes && <small>{item.notes}</small>}
           </span>
           <span className="transfer-request-card__meta">
             <span><small>Guests</small><strong>{item.guests}</strong></span>
-            <span><small>Per person</small><strong>{formatCurrency(item.pricePerPerson, item.currency)}</strong></span>
-            <span><small>Total</small><strong>{formatCurrency(item.estimatedTotal, item.currency)}</strong></span>
+            <span><small>Per person</small><strong>{formatPrice(item.pricePerPerson, item.currency)}</strong></span>
+            <span><small>Total</small><strong>{formatPrice(item.estimatedTotal, item.currency)}</strong></span>
             <span>{renderStatus(item)}</span>
           </span>
         </div>
@@ -183,10 +191,10 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
     return (
       <tr key={item.id} className={item.status === "NEW" ? "is-new" : ""}>
         <td><div className="transfer-request-guest"><span className="transfer-request-card__avatar" aria-hidden="true">{getCustomerInitials(item.customerName)}</span><span><strong>{item.customerName}</strong><small>{item.customerEmail || item.customerPhone}</small>{item.customerEmail && <small>{item.customerPhone}</small>}</span></div></td>
-        <td><strong>{item.packageTitle}</strong><small>{formatCurrency(item.pricePerPerson, item.currency)} / person</small></td>
-        <td><strong>{formatDay(item.bookingDate)}</strong><small>{item.bookingTime}</small></td>
+        <td><strong>{item.packageTitle}</strong><small>{formatPrice(item.pricePerPerson, item.currency)}{item.pricePerPerson !== null ? " / person" : ""}</small></td>
+        <td><strong>{formatStay(item.startDate, item.endDate)}</strong></td>
         <td><strong>{item.guests} {item.guests === 1 ? "guest" : "guests"}</strong></td>
-        <td><strong>{formatCurrency(item.estimatedTotal, item.currency)}</strong></td>
+        <td><strong>{formatPrice(item.estimatedTotal, item.currency)}</strong></td>
         <td><span className={`transfer-status transfer-status--${item.status.toLowerCase()}`}>{statuses.find((status) => status.value === item.status)?.label}</span>{renderStatus(item)}</td>
       </tr>
     );
@@ -248,14 +256,14 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
             {search && <button type="button" onClick={() => { setSearch(""); setPage(1); }} aria-label="Clear search">×</button>}
           </label>
           <fieldset className="transfer-request-date-filter">
-            <legend>Booking date range</legend>
-            <label>From<input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} aria-label="Booking date from" /></label>
+            <legend>Stay date overlap</legend>
+            <label>From<input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} aria-label="Stay date from" /></label>
             <span aria-hidden="true">→</span>
-            <label>To<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => { setToDate(event.target.value); setPage(1); }} aria-label="Booking date to" /></label>
+            <label>To<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => { setToDate(event.target.value); setPage(1); }} aria-label="Stay date to" /></label>
             {(fromDate || toDate) && <button type="button" className="transfer-request-date-filter__clear" onClick={() => { setFromDate(""); setToDate(""); setPage(1); }} aria-label="Clear date range">×</button>}
           </fieldset>
           <div className="transfer-requests-toolbar__end">
-            <p>{invalidDateRange ? "Choose a valid date range" : statusFilter === "ALL" ? "Newest bookings first" : `${statuses.find((status) => status.value === statusFilter)?.label} · newest first`}</p>
+              <p>{invalidDateRange ? "Choose a valid date range" : statusFilter === "ALL" ? "Newest requests first" : `${statuses.find((status) => status.value === statusFilter)?.label} · newest first`}</p>
             <div className="transfer-request-view-toggle" role="group" aria-label="Reservation display">
               <button type="button" className={view === "cards" ? "is-active" : ""} aria-pressed={view === "cards"} onClick={() => { setView("cards"); setPage(1); }}><span aria-hidden="true">▦</span> Cards</button>
               <button type="button" className={view === "table" ? "is-active" : ""} aria-pressed={view === "table"} onClick={() => { setView("table"); setPage(1); }}><span aria-hidden="true">☷</span> Table</button>
@@ -272,10 +280,10 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
         <>
           <div className="transfer-request-days">
             {currentGroups.map((group) => (
-              <section className="transfer-request-day" key={group.date} aria-label={`Reservations for ${formatDay(group.date)}`}>
+              <section className="transfer-request-day" key={group.date} aria-label={`Reservations starting ${formatDay(group.date)}`}>
                 <header className="transfer-request-day__heading">
                   <span className="transfer-request-day__date-icon" aria-hidden="true">▦</span>
-                  <div><h3>{formatDay(group.date)}</h3><p>{group.items.length} {group.items.length === 1 ? "reservation" : "reservations"}</p></div>
+                  <div><h3>Starts {formatDay(group.date)}</h3><p>{group.items.length} {group.items.length === 1 ? "request" : "requests"}</p></div>
                   <span className="transfer-request-day__count">{group.items.length.toString().padStart(2, "0")}</span>
                 </header>
                 <div className="transfer-request-day__cards">{group.items.map(renderReservation)}</div>
@@ -288,7 +296,7 @@ export default function SurfPackageReservationManagement({ items }: { items: Man
         <>
           <div className="transfer-table-wrap">
             <table className="transfer-table transfer-request-table">
-              <thead><tr><th>Guest</th><th>Surf package</th><th>Booking date</th><th>Guests</th><th>Total</th><th>Status</th></tr></thead>
+              <thead><tr><th>Guest</th><th>Surf package</th><th>Requested dates</th><th>Guests</th><th>Price</th><th>Status</th></tr></thead>
               <tbody>{pageItems.map(renderTableReservation)}</tbody>
             </table>
           </div>

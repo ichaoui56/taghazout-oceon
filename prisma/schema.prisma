@@ -96,7 +96,7 @@ model PrivateTransferService {
   passengerLimit Int                @default(8)
   duration       String             @default("À définir")
   durationFr     String             @default("")
-  startTimes     String             @default("[]")
+  startTimes     String[]           @default([])
   image          String             @default("")
   imageAlt       String             @default("")
   imageAltFr     String             @default("")
@@ -229,17 +229,18 @@ model SurfPackageReservation {
   customerPhone    String
   customerEmail    String?
   notes            String?
-  bookingDate      DateTime                     @db.Date
-  bookingTime      String
+  startDate        DateTime                     @map("bookingDate") @db.Date
+  endDate          DateTime?                    @db.Date
+  bookingTime      String?
   guests           Int
-  pricePerPerson   Float
-  estimatedTotal   Float
+  pricePerPerson   Float?
+  estimatedTotal   Float?
   currency         String                       @default("EUR")
   createdAt        DateTime                     @default(now())
   updatedAt        DateTime                     @updatedAt
 
   @@index([status, createdAt])
-  @@index([bookingDate, bookingTime])
+  @@index([startDate, endDate])
 }
 
 model SurfLessonCatalogSetting {

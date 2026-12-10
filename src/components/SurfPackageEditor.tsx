@@ -187,7 +187,7 @@ export default function SurfPackageEditor({ initialPackage, isNew }: { initialPa
         <div>
           <p className="transfer-eyebrow">Catalogue · Surf holidays</p>
           <h2 id="surf-package-editor-title">{isNew ? "Add surf package" : `Edit ${packageItem.title.en}`}</h2>
-          <p>Update bilingual package details, pricing, booking times, and visibility.</p>
+          <p>Update bilingual package details, pricing, and visibility.</p>
         </div>
       </header>
 
@@ -202,8 +202,8 @@ export default function SurfPackageEditor({ initialPackage, isNew }: { initialPa
             <LocalizedFields label="Description" value={packageItem.description} onChange={(locale, value) => updateLocalized("description", locale, value)} multiline />
             <div className="surf-package-editor__media-pricing">
               <label className="surf-package-editor__field">Price per person · EUR
-                <input type="number" min="0.01" max="100000" step="0.01" value={packageItem.pricePerPerson ?? ""} onChange={(event) => update({ pricePerPerson: event.target.value ? Number(event.target.value) : null })} placeholder="Set price to enable booking" />
-                <small>Leave blank to keep package reservations disabled until the price is set.</small>
+                <input type="number" min="0.01" max="100000" step="0.01" value={packageItem.pricePerPerson ?? ""} onChange={(event) => update({ pricePerPerson: event.target.value ? Number(event.target.value) : null })} placeholder="Leave blank to request a quote" />
+                <small>Leave blank to accept date requests and confirm the price with the guest later.</small>
               </label>
               <div className="surf-package-editor__image-upload">
                 <label className="surf-package-editor__field">Image URL
@@ -238,22 +238,8 @@ export default function SurfPackageEditor({ initialPackage, isNew }: { initialPa
 
         <fieldset className="dashboard-seo-panel">
           <legend><span>03</span> Booking and visibility</legend>
-          <div className="surf-package-editor__times">
-            <div className="surf-package-editor__subheading">
-              <h3>Exact start times</h3>
-              <button type="button" disabled={packageItem.startTimes.length >= 20} onClick={() => update({ startTimes: [...packageItem.startTimes, ""] })}>Add time</button>
-            </div>
-            {packageItem.startTimes.length ? packageItem.startTimes.map((time, index) => (
-              <div className="surf-package-editor__time-row" key={`${packageItem.id}-time-${index}`}>
-                <label>Start time {index + 1}
-                  <input type="time" step="60" value={time} required onChange={(event) => update({ startTimes: packageItem.startTimes.map((current, currentIndex) => currentIndex === index ? event.target.value : current) })} />
-                </label>
-                <button type="button" aria-label={`Remove start time ${index + 1}`} onClick={() => update({ startTimes: packageItem.startTimes.filter((_, currentIndex) => currentIndex !== index) })}>×</button>
-              </div>
-            )) : <p className="surf-package-editor__time-empty">No start times added. Reservations stay disabled until at least one time is configured.</p>}
-            <small>Guests can choose only the exact times configured here. Add up to 20 times.</small>
-          </div>
           <div className="surf-package-editor__options">
+            <label><input type="checkbox" checked={packageItem.requiresEndDate} onChange={(event) => update({ requiresEndDate: event.target.checked })} /> Ask guests for an end date</label>
             <label><input type="checkbox" checked={packageItem.published} onChange={(event) => update({ published: event.target.checked, showOnHomepage: event.target.checked ? packageItem.showOnHomepage : false })} /> Published</label>
             <label><input type="checkbox" checked={packageItem.popular} onChange={(event) => update({ popular: event.target.checked })} /> Most popular</label>
             <label><input type="checkbox" checked={packageItem.showOnHomepage} disabled={!packageItem.published} onChange={(event) => update({ showOnHomepage: event.target.checked })} /> Show on homepage</label>

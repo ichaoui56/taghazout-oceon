@@ -49,6 +49,38 @@ type ActivityReservationNotice = {
   }>;
 };
 
+type SurfPackageReservationNotice = {
+  id: string;
+  packageTitle: string;
+  startDate: Date;
+  endDate: Date | null;
+  guests: number;
+  pricePerPerson: number | null;
+  estimatedTotal: number | null;
+  currency: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  notes: string | null;
+  createdAt: Date;
+};
+
+type SurfLessonReservationNotice = {
+  id: string;
+  lessonTitle: string;
+  bookingDate: Date;
+  bookingTime: string;
+  guests: number;
+  pricePerPerson: number;
+  estimatedTotal: number;
+  currency: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  notes: string | null;
+  createdAt: Date;
+};
+
 const ink = "#102a36";
 const paper = "#f5fafc";
 const signal = "#007ca3";
@@ -342,6 +374,64 @@ export async function sendActivityReservationNotification(reservation: ActivityR
     subject: `New activity reservation · ${reservation.customerName}`,
     html: emailLayout("New activity request", "A guest has submitted an activity reservation.", content, `/dashboard/activity-reservations/${reservation.id}`),
     text: `${text}\n\nOpen reservation dashboard: ${getSiteUrl()}/dashboard/activity-reservations/${reservation.id}`,
+    replyTo: reservation.customerEmail,
+  });
+}
+
+export async function sendSurfPackageReservationNotification(reservation: SurfPackageReservationNotice) {
+  const rows: Array<[string, string]> = [
+    ["Reservation", `#${reservation.id.slice(-8).toUpperCase()}`],
+    ["Package", reservation.packageTitle],
+    ["Requested dates", reservation.endDate
+      ? `${formatDate(reservation.startDate)} – ${formatDate(reservation.endDate)}`
+      : formatDate(reservation.startDate)],
+    ["Guests", String(reservation.guests)],
+    ["Price per person", reservation.pricePerPerson === null ? "To be confirmed" : formatCurrency(reservation.pricePerPerson, reservation.currency)],
+    ["Estimated total", reservation.estimatedTotal === null ? "To be confirmed" : formatCurrency(reservation.estimatedTotal, reservation.currency)],
+    ["Guest", reservation.customerName],
+    ["Phone", reservation.customerPhone],
+    ["Email", reservation.customerEmail || "Not provided"],
+    ["Guest notes", reservation.notes || "None"],
+    ["Submitted", formatDate(reservation.createdAt)],
+  ];
+  const content = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e4dfd5;border-collapse:collapse;">${detailRows(rows)}</table>`;
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+  const dashboardPath = "/dashboard/surf-package-reservations";
+
+  await deliverNotification({
+    kind: "surf package",
+    id: reservation.id,
+    subject: `New surf package request · ${reservation.customerName}`,
+    html: emailLayout("New surf package request", "A guest has submitted a surf package request.", content, dashboardPath, "NEW SURF PACKAGE REQUEST"),
+    text: `${text}\n\nOpen reservation dashboard: ${getSiteUrl()}${dashboardPath}`,
+    replyTo: reservation.customerEmail,
+  });
+}
+
+export async function sendSurfLessonReservationNotification(reservation: SurfLessonReservationNotice) {
+  const rows: Array<[string, string]> = [
+    ["Reservation", `#${reservation.id.slice(-8).toUpperCase()}`],
+    ["Lesson", reservation.lessonTitle],
+    ["Start date and time", `${formatDate(reservation.bookingDate)} · ${reservation.bookingTime}`],
+    ["People", String(reservation.guests)],
+    ["Price per person", formatCurrency(reservation.pricePerPerson, reservation.currency)],
+    ["Estimated total", formatCurrency(reservation.estimatedTotal, reservation.currency)],
+    ["Guest", reservation.customerName],
+    ["Phone", reservation.customerPhone],
+    ["Email", reservation.customerEmail || "Not provided"],
+    ["Guest notes", reservation.notes || "None"],
+    ["Submitted", formatDate(reservation.createdAt)],
+  ];
+  const content = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e4dfd5;border-collapse:collapse;">${detailRows(rows)}</table>`;
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+  const dashboardPath = "/dashboard/surf-lesson-reservations";
+
+  await deliverNotification({
+    kind: "surf lesson",
+    id: reservation.id,
+    subject: `New surf lesson reservation · ${reservation.customerName}`,
+    html: emailLayout("New surf lesson request", "A guest has submitted a surf lesson reservation.", content, dashboardPath, "NEW SURF LESSON REQUEST"),
+    text: `${text}\n\nOpen reservation dashboard: ${getSiteUrl()}${dashboardPath}`,
     replyTo: reservation.customerEmail,
   });
 }

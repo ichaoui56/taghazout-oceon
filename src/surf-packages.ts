@@ -9,7 +9,7 @@ export type SurfPackage = {
   imageAlt: SurfPackageLocaleText;
   activities: SurfPackageLocaleText[];
   pricePerPerson: number | null;
-  startTimes: string[];
+  requiresEndDate: boolean;
   popular: boolean;
   showOnHomepage: boolean;
   published: boolean;
@@ -30,7 +30,7 @@ export const defaultSurfPackages: SurfPackage[] = [
       { en: "Breakfast", fr: "Petit-déjeuner" },
     ],
     pricePerPerson: 499,
-    startTimes: [],
+    requiresEndDate: false,
     popular: false,
     showOnHomepage: true,
     published: true,
@@ -49,7 +49,7 @@ export const defaultSurfPackages: SurfPackage[] = [
       { en: "Accommodation", fr: "Hébergement" },
     ],
     pricePerPerson: 699,
-    startTimes: [],
+    requiresEndDate: false,
     popular: true,
     showOnHomepage: true,
     published: true,
@@ -68,7 +68,7 @@ export const defaultSurfPackages: SurfPackage[] = [
       { en: "Skill development", fr: "Progression technique" },
     ],
     pricePerPerson: 899,
-    startTimes: [],
+    requiresEndDate: false,
     popular: false,
     showOnHomepage: true,
     published: true,
@@ -87,7 +87,7 @@ export const defaultSurfPackages: SurfPackage[] = [
       { en: "Stay options", fr: "Options d’hébergement" },
     ],
     pricePerPerson: null,
-    startTimes: [],
+    requiresEndDate: false,
     popular: false,
     showOnHomepage: false,
     published: true,
@@ -122,7 +122,7 @@ export function normalizeSurfPackages(value: unknown): SurfPackage[] {
       imageAlt: localizedText(input.imageAlt, fallback.imageAlt),
       activities,
       pricePerPerson: typeof input.pricePerPerson === "number" && Number.isFinite(input.pricePerPerson) && input.pricePerPerson > 0 ? input.pricePerPerson : null,
-      startTimes: Array.isArray(input.startTimes) ? input.startTimes.filter((time): time is string => typeof time === "string") : [],
+      requiresEndDate: input.requiresEndDate === true,
       popular: input.popular === true,
       showOnHomepage: input.showOnHomepage === true,
       published: input.published !== false,

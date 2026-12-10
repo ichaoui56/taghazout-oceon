@@ -117,19 +117,13 @@ export default function SurfPackagesPage({ packages }: { packages: SurfPackage[]
                     <h3>{item.title[locale]}</h3>
                     <p className="surf-offer-card__description">{item.description[locale]}</p>
                     <ul>{item.activities.map((activity, index) => <li key={`${item.id}-activity-${index}`}><span aria-hidden="true">✓</span>{activity[locale]}</li>)}</ul>
-                    <div className="surf-offer-card__capacity"><RoundIcon kind="people" /><span>{french ? "Prix par personne" : "Price per person"}</span></div>
+                    <div className="surf-offer-card__capacity"><RoundIcon kind="people" /><span>{item.pricePerPerson === null ? (french ? "Demander un devis" : "Request a quote") : french ? "Prix par personne" : "Price per person"}</span></div>
                     <div className={`surf-offer-card__price${item.pricePerPerson === null ? " surf-offer-card__price--quote" : ""}`}>
                       <span>{french ? "Tarif" : "Price"}</span>
-                      <strong>{item.pricePerPerson === null ? (french ? "Prix à définir" : "Price to be set") : formatPackagePrice(item.pricePerPerson, locale)}</strong>
+                      <strong>{item.pricePerPerson === null ? (french ? "Prix confirmé après demande" : "Confirmed after request") : formatPackagePrice(item.pricePerPerson, locale)}</strong>
                       {item.pricePerPerson !== null && <span>{french ? "/ personne" : "/ person"}</span>}
                     </div>
-                    {item.pricePerPerson === null ? (
-                      <button className="surf-button surf-button--deep surf-package-booking-disabled" type="button" disabled>{french ? "TARIF À DÉFINIR" : "PRICE TO BE SET"}</button>
-                    ) : item.startTimes.length === 0 ? (
-                      <button className="surf-button surf-button--deep surf-package-booking-disabled" type="button" disabled>{french ? "RÉSERVATIONS BIENTÔT OUVERTES" : "RESERVATIONS OPENING SOON"}</button>
-                    ) : (
-                      <button className="surf-button surf-button--deep" type="button" onClick={() => setSelectedPackage(item)}>{french ? "CHOISIR CE SÉJOUR" : "Choose Package"}<span aria-hidden="true">→</span></button>
-                    )}
+                    <button className="surf-button surf-button--deep" type="button" onClick={() => setSelectedPackage(item)}>{item.pricePerPerson === null ? french ? "DEMANDER UN DEVIS" : "Request a Quote" : french ? "CHOISIR CE SÉJOUR" : "Choose Package"}<span aria-hidden="true">→</span></button>
                   </div>
                 </article>
               ))}

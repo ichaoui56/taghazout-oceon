@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SurfLessonsPage from "../../src/components/SurfLessonsPage";
 import { getSurfLessons } from "../../src/server/surf-lesson-catalog";
+import "../surf-reservations.css";
 import "./surf-lessons.css";
 
 export const metadata: Metadata = {

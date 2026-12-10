@@ -13,7 +13,7 @@ import FinalCallToAction from "./components/FinalCallToAction";
 import PageLoader from "./components/PageLoader";
 import type { Activity } from "./activities";
 import type { BlogPost } from "./blogs";
-import { translate, type Locale } from "./i18n";
+import type { Locale } from "./i18n";
 import type { GoogleReviewsData } from "./server/google-reviews";
 import ExperienceGallery from "./components/ExperienceGallery";
 import HeroPresentation from "./components/HeroPresentation";
@@ -23,6 +23,7 @@ import type { SurfPackage } from "./surf-packages";
 import type { SurfLesson } from "./surf-lessons";
 import type { ExperienceGalleryEntry } from "./experience-gallery";
 import type { HomepageSectionsSettings } from "./homepage-sections";
+import BackToTop from "./components/BackToTop";
 
 export default function App({ activities, posts, locale, reviews, heroPresentation, experienceGallery, homepageSections, surfPackages, surfLessons }: { activities: Activity[]; posts: BlogPost[]; locale: Locale; reviews: GoogleReviewsData | null; heroPresentation: HeroPresentationSettings; experienceGallery: ExperienceGalleryEntry[] | null; homepageSections: HomepageSectionsSettings; surfPackages: SurfPackage[]; surfLessons: SurfLesson[] }) {
   return (
@@ -35,11 +36,7 @@ export default function App({ activities, posts, locale, reviews, heroPresentati
         Skip to the content
       </Link>
       <Nav />
-      <Link href="#top" className="back-to-top" aria-label={translate(locale, "Back to top")} title={translate(locale, "Back to top")}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 19V5m-6 6 6-6 6 6" />
-        </svg>
-      </Link>
+      <BackToTop locale={locale} />
       <main>
         <ScrollFilm locale={locale} />
         <ScrollMotion>

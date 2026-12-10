@@ -7,6 +7,7 @@ import { prisma } from "./prisma";
 import { surfPackageCatalogId } from "./surf-package-catalog";
 import { defaultSurfPackages, normalizeSurfPackages } from "../surf-packages";
 import type { SurfPackage, SurfPackageLocaleText } from "../surf-packages";
+import { sendSurfPackageReservationNotification } from "./reservation-email";
 
 function object(value: unknown, label: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`${label} is invalid.`);
@@ -53,6 +54,9 @@ function parsePackages(value: unknown): SurfPackage[] {
     if (typeof input.pricePerPerson !== "number" && input.pricePerPerson !== null) {
       throw new Error(`Package ${index + 1} price is invalid.`);
     }
+    if (input.requiresEndDate !== undefined && typeof input.requiresEndDate !== "boolean") {
+      throw new Error(`Package ${index + 1} end-date option is invalid.`);
+    }
     const pricePerPerson = input.pricePerPerson;
     if (pricePerPerson !== null && (!Number.isFinite(pricePerPerson) || pricePerPerson <= 0 || pricePerPerson > 100000)) {
       throw new Error(`Package ${index + 1} price must be greater than zero and at most €100,000.`);
@@ -60,14 +64,6 @@ function parsePackages(value: unknown): SurfPackage[] {
     if (!Array.isArray(input.activities) || input.activities.length < 1 || input.activities.length > 30) {
       throw new Error(`Package ${index + 1} must include between 1 and 30 activities.`);
     }
-    if (!Array.isArray(input.startTimes) || input.startTimes.length > 20) {
-      throw new Error(`Package ${index + 1} can have up to 20 start times.`);
-    }
-    const startTimes = input.startTimes.map((value, timeIndex) => text(value, `Package ${index + 1} start time ${timeIndex + 1}`, 5));
-    const invalidTimeIndex = startTimes.findIndex((time) => !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time));
-    if (invalidTimeIndex >= 0) throw new Error(`Package ${index + 1} start time ${invalidTimeIndex + 1} is invalid. Use 24-hour time.`);
-    const duplicateTimeIndex = startTimes.findIndex((time, timeIndex) => startTimes.indexOf(time) !== timeIndex);
-    if (duplicateTimeIndex >= 0) throw new Error(`Package ${index + 1} start time ${duplicateTimeIndex + 1} duplicates start time ${startTimes.indexOf(startTimes[duplicateTimeIndex]) + 1}.`);
     if (typeof input.popular !== "boolean" || typeof input.showOnHomepage !== "boolean" || typeof input.published !== "boolean") {
       throw new Error(`Package ${index + 1} publication options are invalid.`);
     }
@@ -82,7 +78,7 @@ function parsePackages(value: unknown): SurfPackage[] {
       imageAlt: localized(input.imageAlt, `Package ${index + 1} image description`, 200),
       activities: input.activities.map((activity, activityIndex) => localized(activity, `Package ${index + 1} activity ${activityIndex + 1}`, 120)),
       pricePerPerson,
-      startTimes,
+      requiresEndDate: input.requiresEndDate === true,
       popular: input.popular,
       showOnHomepage: input.showOnHomepage,
       published: input.published,
@@ -163,11 +159,11 @@ export async function submitSurfPackageReservation(value: unknown) {
   const packages = packagesRow ? normalizeSurfPackages(packagesRow.data) : defaultSurfPackages;
   const selectedPackage = packages.find((item) => item.id === packageId && item.published);
   if (!selectedPackage) throw new Error("This surf package is no longer available.");
-  if (selectedPackage.pricePerPerson === null) throw new Error("This package is not accepting reservations until its per-person price is set.");
-  const bookingDate = text(input.bookingDate, "Date", 10);
-  if (!validDate(bookingDate) || bookingDate < new Date().toISOString().slice(0, 10)) throw new Error("Choose a valid future date.");
-  const bookingTime = text(input.bookingTime, "Time", 5);
-  if (!selectedPackage.startTimes.includes(bookingTime)) throw new Error("Choose an available start time for this package.");
+  const startDate = text(input.startDate, "Start date", 10);
+  const endDateInput = selectedPackage.requiresEndDate ? text(input.endDate, "End date", 10) : null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (!validDate(startDate) || startDate < today) throw new Error("Choose a valid future start date.");
+  if (endDateInput && (!validDate(endDateInput) || endDateInput < startDate)) throw new Error("Choose an end date on or after the start date.");
   const guests = Number(input.guests);
   if (!Number.isInteger(guests) || guests < 1 || guests > 30) throw new Error("Choose between 1 and 30 guests.");
   const customerName = text(input.customerName, "Your name", 120);
@@ -177,8 +173,8 @@ export async function submitSurfPackageReservation(value: unknown) {
     : text(input.customerEmail, "Email address", 254);
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) throw new Error("Enter a valid email address.");
   const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 1500) : "";
-  const estimatedTotal = selectedPackage.pricePerPerson * guests;
-  await prisma.surfPackageReservation.create({
+  const estimatedTotal = selectedPackage.pricePerPerson === null ? null : selectedPackage.pricePerPerson * guests;
+  const reservation = await prisma.surfPackageReservation.create({
     data: {
       packageId: selectedPackage.id,
       packageTitle: selectedPackage.title.en,
@@ -186,14 +182,32 @@ export async function submitSurfPackageReservation(value: unknown) {
       customerPhone,
       customerEmail,
       notes: notes || null,
-      bookingDate: new Date(`${bookingDate}T00:00:00.000Z`),
-      bookingTime,
+      startDate: new Date(`${startDate}T00:00:00.000Z`),
+      endDate: endDateInput ? new Date(`${endDateInput}T00:00:00.000Z`) : null,
       guests,
       pricePerPerson: selectedPackage.pricePerPerson,
       estimatedTotal,
       currency: "EUR",
     },
+    select: { id: true, currency: true, createdAt: true },
   });
+
+  await sendSurfPackageReservationNotification({
+    id: reservation.id,
+    packageTitle: selectedPackage.title.en,
+    startDate: new Date(`${startDate}T00:00:00.000Z`),
+    endDate: endDateInput ? new Date(`${endDateInput}T00:00:00.000Z`) : null,
+    guests,
+    pricePerPerson: selectedPackage.pricePerPerson,
+    estimatedTotal,
+    currency: reservation.currency,
+    customerName,
+    customerPhone,
+    customerEmail,
+    notes: notes || null,
+    createdAt: reservation.createdAt,
+  });
+
   revalidatePath("/dashboard/surf-package-reservations");
   return { ok: true as const, estimatedTotal };
 }

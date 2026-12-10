@@ -75,7 +75,7 @@ export default function SurfPackageCatalogManagement({ initialPackages }: { init
                   <strong>{formatPrice(item.pricePerPerson)}</strong>
                 </div>
                 <p className="surf-package-catalog-card__description">{item.description.en}</p>
-                <div className="surf-package-catalog-card__meta"><span>{item.activities.length} included activities</span><span>{item.startTimes.length} start times</span></div>
+                <div className="surf-package-catalog-card__meta"><span>{item.activities.length} included activities</span><span>{item.pricePerPerson === null ? "Price confirmed on request" : "Reservations open"}</span></div>
                 <div className="surf-package-catalog-card__actions">
                   <button type="button" className="surf-package-icon-button" aria-label={`View ${item.title.en} details`} title="View details" onClick={() => setSelectedPackage(item)}><Icon name="eye" /></button>
                   <Link className="surf-package-icon-button" href={`/dashboard/surf-packages/${item.id}`} aria-label={`Edit ${item.title.en}`} title="Edit package"><Icon name="edit" /></Link>
@@ -102,10 +102,11 @@ export default function SurfPackageCatalogManagement({ initialPackages }: { init
             <div className="surf-package-details-drawer__price">{formatPrice(selectedPackage.pricePerPerson)}</div>
             <dl className="surf-package-details-drawer__facts">
               <div><dt>Duration</dt><dd>{selectedPackage.duration.en} · {selectedPackage.duration.fr}</dd></div>
+              <div><dt>End date requests</dt><dd>{selectedPackage.requiresEndDate ? "Guests choose a date range" : "Start date only"}</dd></div>
               <div><dt>Published</dt><dd>{selectedPackage.published ? "Yes" : "No"}</dd></div>
               <div><dt>Most popular</dt><dd>{selectedPackage.popular ? "Yes" : "No"}</dd></div>
               <div><dt>Homepage feature</dt><dd>{selectedPackage.showOnHomepage ? "Yes" : "No"}</dd></div>
-              <div><dt>Start times</dt><dd>{selectedPackage.startTimes.length ? selectedPackage.startTimes.join(" · ") : "Not configured"}</dd></div>
+              <div><dt>Pricing</dt><dd>{selectedPackage.pricePerPerson === null ? "Confirmed with guest after request" : "Listed price per person"}</dd></div>
             </dl>
             <section className="surf-package-details-drawer__copy"><h3>Description · English</h3><p>{selectedPackage.description.en}</p><h3>Description · French</h3><p>{selectedPackage.description.fr}</p></section>
             <section className="surf-package-details-drawer__activities"><h3>Included activities</h3><ul>{selectedPackage.activities.map((activity, index) => <li key={`${selectedPackage.id}-detail-${index}`}>{activity.en}<small>{activity.fr}</small></li>)}</ul></section>

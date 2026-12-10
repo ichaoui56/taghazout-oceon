@@ -9,8 +9,8 @@ import type { SurfPackage } from "../surf-packages";
 const copy = {
   en: {
     heading: "Request this package",
-    date: "Start date",
-    time: "Start time",
+    startDate: "Start date",
+    endDate: "End date",
     guests: "People",
     guestsRequired: "Enter the number of people.",
     guestsRange: "Enter a whole number from 1 to 30.",
@@ -21,17 +21,18 @@ const copy = {
     email: "Email address (optional)",
     notes: "Notes (optional)",
     total: "Estimated total",
+    quote: "Our team will confirm the price with you.",
     submit: "Send reservation request",
     saving: "Sending…",
     close: "Close reservation form",
     successTitle: "Request received",
-    success: "Your request is saved. Our team will confirm the package details with you.",
+    success: "Your request is saved. Our team will confirm the package details and price with you.",
     error: "Could not submit your request. Please try again.",
   },
   fr: {
     heading: "Demander cette formule",
-    date: "Date de début",
-    time: "Heure de départ",
+    startDate: "Date de début",
+    endDate: "Date de fin",
     guests: "Personnes",
     guestsRequired: "Indiquez le nombre de personnes.",
     guestsRange: "Indiquez un nombre entier entre 1 et 30.",
@@ -42,11 +43,12 @@ const copy = {
     email: "Adresse e-mail (facultatif)",
     notes: "Notes (facultatif)",
     total: "Total estimé",
+    quote: "Notre équipe confirmera le prix avec vous.",
     submit: "Envoyer la demande",
     saving: "Envoi…",
     close: "Fermer le formulaire de réservation",
     successTitle: "Demande reçue",
-    success: "Votre demande est enregistrée. Notre équipe confirmera les détails avec vous.",
+    success: "Votre demande est enregistrée. Notre équipe confirmera les détails et le prix avec vous.",
     error: "Impossible d’envoyer la demande. Veuillez réessayer.",
   },
 } as const;
@@ -70,14 +72,14 @@ export default function SurfPackageReservationDialog({
 }) {
   const text = copy[locale];
   const [guestsInput, setGuestsInput] = useState("1");
-  const [bookingTime, setBookingTime] = useState(packageItem.startTimes[0] ?? "");
+  const [startDate, setStartDate] = useState("");
   const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const parsedGuests = guestsInput.trim() ? Number(guestsInput) : NaN;
   const guestsValid = Number.isInteger(parsedGuests) && parsedGuests >= 1 && parsedGuests <= 30;
   const guestsError = guestsValid ? "" : guestsInput.trim() ? text.guestsRange : text.guestsRequired;
-  const total = guestsValid ? (packageItem.pricePerPerson ?? 0) * parsedGuests : null;
+  const total = guestsValid && packageItem.pricePerPerson !== null ? packageItem.pricePerPerson * parsedGuests : null;
 
   function clearError() {
     if (error) setError("");
@@ -87,8 +89,8 @@ export default function SurfPackageReservationDialog({
     event.preventDefault();
     const field = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     const fieldLabels: Record<string, string> = {
-      bookingDate: text.date,
-      bookingTime: text.time,
+      startDate: text.startDate,
+      endDate: text.endDate,
       guests: text.guests,
       customerName: text.name,
       customerPhone: text.phone,
@@ -101,7 +103,7 @@ export default function SurfPackageReservationDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || packageItem.pricePerPerson === null) return;
+    if (saving) return;
     if (!guestsValid) {
       setError(`${text.guests}: ${guestsError}`);
       return;
@@ -112,8 +114,8 @@ export default function SurfPackageReservationDialog({
     try {
       await submitSurfPackageReservation({
         packageId: packageItem.id,
-        bookingDate: formData.get("bookingDate"),
-        bookingTime,
+        startDate: formData.get("startDate"),
+        endDate: packageItem.requiresEndDate ? formData.get("endDate") : null,
         guests: parsedGuests,
         customerName: formData.get("customerName"),
         customerPhone: formData.get("customerPhone"),
@@ -147,16 +149,14 @@ export default function SurfPackageReservationDialog({
           <div className="surf-package-booking__success" role="status" aria-live="polite">
             <span aria-hidden="true">✓</span>
             <p>{text.success}</p>
-            <strong>{formatPrice(total ?? 0, locale)}</strong>
+            {total !== null && <strong>{formatPrice(total, locale)}</strong>}
             <button type="button" className="surf-button surf-button--deep" onClick={onClose}>{locale === "fr" ? "Terminé" : "Done"}</button>
           </div>
         ) : (
           <form className="surf-package-booking__form" onSubmit={submit} onInvalidCapture={handleInvalid} onChange={clearError}>
             <div className="surf-package-booking__grid">
-              <label>{text.date}<input name="bookingDate" type="date" min={new Date().toISOString().slice(0, 10)} required /></label>
-              <label>{text.time}<select value={bookingTime} onChange={(event) => setBookingTime(event.target.value)} required>
-                {packageItem.startTimes.map((time) => <option value={time} key={time}>{time}</option>)}
-              </select></label>
+              <label>{text.startDate}<input name="startDate" type="date" min={new Date().toISOString().slice(0, 10)} value={startDate} onChange={(event) => setStartDate(event.target.value)} required /></label>
+              {packageItem.requiresEndDate && <label>{text.endDate}<input name="endDate" type="date" min={startDate || new Date().toISOString().slice(0, 10)} required /></label>}
               <label>{text.guests}<input name="guests" type="number" inputMode="numeric" min="1" max="30" step="1" value={guestsInput} aria-invalid={!guestsValid} aria-describedby="surf-package-guests-error" onChange={(event) => setGuestsInput(event.target.value)} required />
                 {!guestsValid && <small id="surf-package-guests-error" className="surf-package-booking__field-error" aria-live="polite">{guestsError}</small>}
               </label>
@@ -166,10 +166,12 @@ export default function SurfPackageReservationDialog({
               <label className="surf-package-booking__notes">{text.notes}<textarea name="notes" rows={3} maxLength={1500} /></label>
             </div>
 
-            <div className="surf-package-booking__total">
-              <span>{formatPrice(packageItem.pricePerPerson ?? 0, locale)} × {guestsValid ? parsedGuests : "—"} {text.guests.toLowerCase()}</span>
-              <strong><small>{text.total}</small>{total === null ? "—" : formatPrice(total, locale)}</strong>
-            </div>
+            {total === null ? <p className="surf-package-booking__quote-note">{text.quote}</p> : (
+              <div className="surf-package-booking__total">
+                <span>{formatPrice(packageItem.pricePerPerson!, locale)} × {parsedGuests} {text.guests.toLowerCase()}</span>
+                <strong><small>{text.total}</small>{formatPrice(total, locale)}</strong>
+              </div>
+            )}
             {error && <p className="surf-package-booking__error" role="alert">{error}</p>}
             <button className="surf-button surf-button--deep" type="submit" disabled={saving}>{saving ? text.saving : text.submit}<span aria-hidden="true">→</span></button>
           </form>

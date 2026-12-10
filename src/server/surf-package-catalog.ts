@@ -22,11 +22,12 @@ export type ManagedSurfPackageReservation = {
   customerPhone: string;
   customerEmail: string | null;
   notes: string | null;
-  bookingDate: string;
-  bookingTime: string;
+  startDate: string;
+  endDate: string | null;
+  bookingTime: string | null;
   guests: number;
-  pricePerPerson: number;
-  estimatedTotal: number;
+  pricePerPerson: number | null;
+  estimatedTotal: number | null;
   currency: string;
   createdAt: string;
 };
@@ -36,7 +37,8 @@ export async function getSurfPackageReservations(): Promise<ManagedSurfPackageRe
   const rows = await prisma.surfPackageReservation.findMany({ orderBy: { createdAt: "desc" } });
   return rows.map((row) => ({
     ...row,
-    bookingDate: row.bookingDate.toISOString().slice(0, 10),
+    startDate: row.startDate.toISOString().slice(0, 10),
+    endDate: row.endDate?.toISOString().slice(0, 10) ?? null,
     createdAt: row.createdAt.toISOString(),
   }));
 }

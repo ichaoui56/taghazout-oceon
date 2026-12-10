@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SurfPackagesPage from "../../src/components/SurfPackagesPage";
 import { connection } from "next/server";
 import { getSurfPackages } from "../../src/server/surf-package-catalog";
+import "../surf-reservations.css";
 import "./surf-packages.css";
 
 export const metadata: Metadata = {

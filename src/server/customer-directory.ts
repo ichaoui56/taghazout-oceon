@@ -11,9 +11,10 @@ export type CustomerReservation = {
   source: CustomerReservationSource;
   title: string;
   bookingDate: string;
+  bookingEndDate: string | null;
   bookingTime: string;
   guests: number;
-  estimatedTotal: number;
+  estimatedTotal: number | null;
   currency: string;
   status: string;
 };
@@ -42,9 +43,10 @@ type ReservationContact = {
   customerPhone: string;
   customerEmail: string | null;
   bookingDate: string;
+  bookingEndDate: string | null;
   bookingTime: string;
   guests: number;
-  estimatedTotal: number;
+  estimatedTotal: number | null;
   currency: string;
   status: string;
   createdAt: string;
@@ -89,8 +91,9 @@ export async function getManagedCustomers(): Promise<ManagedCustomer[]> {
       customerName: reservation.customerName,
       customerPhone: reservation.customerPhone,
       customerEmail: reservation.customerEmail,
-      bookingDate: reservation.bookingDate,
-      bookingTime: reservation.bookingTime,
+      bookingDate: reservation.startDate,
+      bookingEndDate: reservation.endDate,
+      bookingTime: reservation.bookingTime ?? "",
       guests: reservation.guests,
       estimatedTotal: reservation.estimatedTotal,
       currency: reservation.currency,
@@ -105,6 +108,7 @@ export async function getManagedCustomers(): Promise<ManagedCustomer[]> {
       customerPhone: reservation.customerPhone,
       customerEmail: reservation.customerEmail,
       bookingDate: reservation.bookingDate,
+      bookingEndDate: null,
       bookingTime: reservation.bookingTime,
       guests: reservation.guests,
       estimatedTotal: reservation.estimatedTotal,
@@ -123,6 +127,7 @@ export async function getManagedCustomers(): Promise<ManagedCustomer[]> {
         customerPhone: reservation.customerPhone,
         customerEmail: reservation.customerEmail,
         bookingDate: firstLine?.date ?? reservation.createdAt.slice(0, 10),
+        bookingEndDate: null,
         bookingTime: firstLine?.time ?? "",
         guests: reservation.lines.reduce((total, line) => total + line.adults + line.children, 0),
         estimatedTotal: reservation.estimatedTotal,
@@ -175,6 +180,7 @@ export async function getManagedCustomers(): Promise<ManagedCustomer[]> {
       source: contact.source,
       title: contact.title,
       bookingDate: contact.bookingDate,
+      bookingEndDate: contact.bookingEndDate,
       bookingTime: contact.bookingTime,
       guests: contact.guests,
       estimatedTotal: contact.estimatedTotal,
@@ -188,7 +194,9 @@ export async function getManagedCustomers(): Promise<ManagedCustomer[]> {
     const reservations = [...customer.reservations].sort((first, second) => second.bookingDate.localeCompare(first.bookingDate) || second.bookingTime.localeCompare(first.bookingTime));
     const spend = new Map<string, number>();
     for (const reservation of reservations) {
-      spend.set(reservation.currency, (spend.get(reservation.currency) ?? 0) + reservation.estimatedTotal);
+      if (reservation.estimatedTotal !== null) {
+        spend.set(reservation.currency, (spend.get(reservation.currency) ?? 0) + reservation.estimatedTotal);
+      }
     }
     return {
       id: customer.id,

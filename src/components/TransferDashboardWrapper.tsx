@@ -123,7 +123,7 @@ export default async function TransferDashboardWrapper({
           imageAlt: { en: "", fr: "" },
           activities: [{ en: "", fr: "" }],
           pricePerPerson: null,
-          startTimes: [],
+          requiresEndDate: false,
           popular: false,
           showOnHomepage: false,
           published: false,

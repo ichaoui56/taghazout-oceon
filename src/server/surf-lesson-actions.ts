@@ -7,6 +7,7 @@ import { prisma } from "./prisma";
 import { surfLessonCatalogId } from "./surf-lesson-catalog";
 import { defaultSurfLessons, normalizeSurfLessons } from "../surf-lessons";
 import type { SurfLesson, SurfLessonLocaleText } from "../surf-lessons";
+import { sendSurfLessonReservationNotification } from "./reservation-email";
 
 function object(value: unknown, label: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`${label} is invalid.`);
@@ -178,7 +179,7 @@ export async function submitSurfLessonReservation(value: unknown) {
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) throw new Error("Enter a valid email address.");
   const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 1500) : "";
   const estimatedTotal = selectedLesson.pricePerPerson * guests;
-  await prisma.surfLessonReservation.create({
+  const reservation = await prisma.surfLessonReservation.create({
     data: {
       lessonId: selectedLesson.id,
       lessonTitle: selectedLesson.title.en,
@@ -193,7 +194,25 @@ export async function submitSurfLessonReservation(value: unknown) {
       estimatedTotal,
       currency: "EUR",
     },
+    select: { id: true, currency: true, createdAt: true },
   });
+
+  await sendSurfLessonReservationNotification({
+    id: reservation.id,
+    lessonTitle: selectedLesson.title.en,
+    bookingDate: new Date(`${bookingDate}T00:00:00.000Z`),
+    bookingTime,
+    guests,
+    pricePerPerson: selectedLesson.pricePerPerson,
+    estimatedTotal,
+    currency: reservation.currency,
+    customerName,
+    customerPhone,
+    customerEmail,
+    notes: notes || null,
+    createdAt: reservation.createdAt,
+  });
+
   revalidatePath("/dashboard/surf-lesson-reservations");
   return { ok: true as const, estimatedTotal };
 }
