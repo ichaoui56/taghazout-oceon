@@ -125,7 +125,7 @@ model TransferLocation {
 
 model TransferSetting {
   key       String   @id
-  value     String
+  value     String   @db.LongText
   updatedAt DateTime @updatedAt
 }
 
@@ -143,7 +143,7 @@ model ActivityCatalogItem {
 
 model ActivitySetting {
   key       String   @id
-  value     String
+  value     String   @db.LongText
   updatedAt DateTime @updatedAt
 }
 
@@ -162,7 +162,7 @@ model BlogCatalogItem {
 
 model BlogSetting {
   key       String   @id
-  value     String
+  value     String   @db.LongText
   updatedAt DateTime @updatedAt
 }
 

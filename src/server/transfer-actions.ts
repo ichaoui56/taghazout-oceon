@@ -628,10 +628,12 @@ export async function updateTransferRequestStatus(id: string, status: string) {
       request.privateServiceId &&
       request.serviceTime
     ) {
-      const slotKey = `${request.privateServiceId}:${request.serviceDate.toISOString()}:${request.serviceTime}`;
-      await transaction.$queryRaw<{ lock_result: string }[]>`
-        SELECT pg_advisory_xact_lock(hashtext(${slotKey}))::text AS lock_result
+      const lockedService = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT id FROM \`PrivateTransferService\` WHERE id = ${request.privateServiceId} FOR UPDATE
       `;
+      if (lockedService.length === 0) {
+        throw new Error("This private service is no longer available.");
+      }
       const alreadyReserved = await transaction.transferRequest.findFirst({
         where: {
           id: { not: requestId },
