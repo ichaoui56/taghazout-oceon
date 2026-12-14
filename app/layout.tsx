@@ -7,6 +7,8 @@ import { LocaleProvider } from "../src/components/LocaleProvider";
 import { getSeoImageUrl } from "../src/seo";
 import { getSiteSeoSettings } from "../src/server/site-seo";
 
+const googleSiteVerification = "JCj_3KIM0E1kcEqJ1Q5UEy8kpQuADaYRk-oY1cUntzg";
+
 const bodyFont = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -37,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: settings.favicon ? { icon: settings.favicon } : undefined,
     robots: { index: settings.allowIndexing, follow: settings.allowFollowing },
     verification: {
-      google: settings.googleVerification || undefined,
+      google: settings.googleVerification || googleSiteVerification,
       other: settings.bingVerification ? { "msvalidate.01": settings.bingVerification } : undefined,
     },
     openGraph: {
