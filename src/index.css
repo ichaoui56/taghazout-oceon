@@ -631,6 +631,44 @@ section[id] {
   transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
+.whatsapp-float {
+  position: fixed;
+  z-index: 90;
+  bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 3.15rem + 0.75rem);
+  left: max(1.25rem, env(safe-area-inset-left));
+  display: grid;
+  width: 3.15rem;
+  height: 3.15rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 0.65rem 1.8rem rgb(16 42 54 / 24%);
+  transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.whatsapp-float svg {
+  width: 1.55rem;
+  height: 1.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.whatsapp-float:hover {
+  transform: translateY(-3px);
+  background: #1ebe5d;
+  box-shadow: 0 0.9rem 2rem rgb(16 42 54 / 28%);
+}
+
+.whatsapp-float:focus-visible {
+  outline: 3px solid #25d366;
+  outline-offset: 4px;
+}
+
 .back-to-top svg {
   width: 1.35rem;
   height: 1.35rem;
@@ -12520,6 +12558,41 @@ dialog::backdrop {
   font-size: 0.7rem;
   font-style: italic;
   text-align: right;
+}
+
+.contact-footer__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #078bc4;
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.contact-footer__email svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.contact-footer__email:hover {
+  color: #073b59;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.contact-footer__email:focus-visible {
+  border-radius: 0.15rem;
+  outline: 2px solid #078bc4;
+  outline-offset: 3px;
 }
 
 .contact-footer__credit {

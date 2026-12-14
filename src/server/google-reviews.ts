@@ -81,7 +81,7 @@ export async function getGoogleReviews(locale: Locale): Promise<GoogleReviewsDat
 
     const place = (await response.json()) as PlaceDetails;
     return {
-      businessName: place.displayName?.text ?? "Mh Traveling",
+      businessName: place.displayName?.text ?? "Taghazout Oceon",
       rating: typeof place.rating === "number" ? place.rating : null,
       reviewCount: typeof place.userRatingCount === "number" ? place.userRatingCount : null,
       googleUrl: place.googleMapsUri ?? null,
@@ -165,7 +165,7 @@ export async function getHomepageGoogleReviews(locale: Locale): Promise<GoogleRe
   if (managedReviews.length) {
     const average = managedReviews.reduce((sum, review) => sum + review.rating, 0) / managedReviews.length;
     return {
-      businessName: "Mh Traveling",
+      businessName: "Taghazout Oceon",
       rating: average,
       reviewCount: managedReviews.length,
       googleUrl,
@@ -186,7 +186,7 @@ export async function getHomepageGoogleReviews(locale: Locale): Promise<GoogleRe
   if (placesData) return { ...placesData, googleUrl, location, HostelGrowthUrl };
   if (!location && !googleUrl && !HostelGrowthUrl) return null;
   return {
-    businessName: "Mh Traveling",
+    businessName: "Taghazout Oceon",
     rating: null,
     reviewCount: null,
     googleUrl,

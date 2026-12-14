@@ -18,6 +18,13 @@ export default function SiteFooter({ locale, className }: { locale: Locale; clas
         </nav>
         <div className="contact-footer__aside">
           <p>{t("More than a trip. An ocean adventure.")}</p>
+          <a className="contact-footer__email" href="mailto:support@taghazoutoceon.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3.5" y="5" width="17" height="14" rx="2" />
+              <path d="m4.5 7 7.5 6 7.5-6" />
+            </svg>
+            <span>support@taghazoutoceon.com</span>
+          </a>
         </div>
       </div>
       <div className="contact-footer__credit">

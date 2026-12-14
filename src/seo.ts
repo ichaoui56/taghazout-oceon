@@ -37,7 +37,7 @@ export const siteSeoSettingKey = "site-seo-v1";
 export function getDefaultSiteSeoSettings(): SiteSeoSettings {
   return {
     siteName: "Morocco Journeys",
-    siteUrl: "https://mhtraveling.com",
+    siteUrl: "https://taghazoutoceon.com",
     titleTemplate: "%s | Morocco Journeys",
     titleEn: "Morocco Journeys — Every arrival, considered.",
     titleFr: "Morocco Journeys — Chaque arrivée, pensée avec soin.",

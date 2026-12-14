@@ -152,7 +152,7 @@ export default function GoogleReviews({ data, locale }: { data: GoogleReviewsDat
           <p className="google-reviews__eyebrow">{t("From our travellers")}</p>
           <h2 id="google-reviews-title">{t("Ce que disent nos clients")}</h2>
           <span className="google-reviews__underline" aria-hidden="true" />
-          <p>{t("Découvrez les expériences vécues par nos voyageurs lors de leurs aventures au Maroc avec Mh Traveling.")}</p>
+          <p>{t("Découvrez les expériences vécues par nos voyageurs lors de leurs aventures au Maroc avec Taghazout Oceon.")}</p>
         </header>
 
         <div className="google-reviews__layout">

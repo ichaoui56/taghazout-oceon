@@ -31,7 +31,7 @@ export default function SurfPackagesSection({ locale, packages }: { locale: Loca
             <p className="service-section__eyebrow">{text.eyebrow}</p>
             <h2 id="surf-packages-title">{text.heading}</h2>
             <p>{text.description}</p>
-            <Link href="/activities" className="service-section__button">
+            <Link href="/surf-packages" className="service-section__button">
               {text.viewAll} <span aria-hidden="true">→</span>
             </Link>
           </header>

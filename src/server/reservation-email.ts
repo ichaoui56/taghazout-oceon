@@ -121,13 +121,13 @@ function detailRows(rows: Array<[string, string]>) {
 function getSiteUrl() {
   const configuredUrl = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
   const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
-  const candidate = configuredUrl ?? vercelUrl ?? "https://mhtraveling.com";
+  const candidate = configuredUrl ?? vercelUrl ?? "https://taghazoutoceon.com";
 
   try {
     const url = new URL(candidate);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : "https://mhtraveling.com";
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : "https://taghazoutoceon.com";
   } catch {
-    return "https://mhtraveling.com";
+    return "https://taghazoutoceon.com";
   }
 }
 
@@ -147,7 +147,7 @@ function emailLayout(
       <tr><td align="center" style="padding:32px 14px;">
         <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fffefa;">
           <tr><td style="padding:22px 28px;background:${ink};border-bottom:5px solid ${signal};">
-            <div style="font-size:12px;line-height:1.2;font-weight:700;letter-spacing:1.6px;color:#fff;">MH TRAVELLING</div>
+            <div style="font-size:12px;line-height:1.2;font-weight:700;letter-spacing:1.6px;color:#fff;">Taghazout Oceon</div>
             <div style="margin-top:8px;font-size:11px;line-height:1.4;color:#c9cbc7;">EVERY ARRIVAL, CONSIDERED.</div>
           </td></tr>
           <tr><td style="padding:32px 28px 12px;">
@@ -158,7 +158,7 @@ function emailLayout(
           <tr><td style="padding:12px 28px 26px;">${content}</td></tr>
           <tr><td style="padding:22px 28px;background:#eeebe3;">
             <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 18px;background:${signal};color:#fff;text-decoration:none;font-size:13px;font-weight:700;">${escapeHtml(actionLabel)}</a>
-            <p style="margin:16px 0 0;font-size:11px;line-height:1.5;color:#68706d;">MH Travelling · ${escapeHtml(eyebrow.toLowerCase())}</p>
+            <p style="margin:16px 0 0;font-size:11px;line-height:1.5;color:#68706d;">Taghazout Oceon · ${escapeHtml(eyebrow.toLowerCase())}</p>
           </td></tr>
         </table>
       </td></tr>
@@ -244,7 +244,7 @@ async function deliverNotification(options: {
       socketTimeout: 15000,
       auth: { user, pass: password },
     }).sendMail({
-      from: `MH Travelling <${user}>`,
+      from: `Taghazout Oceon <${user}>`,
       to: recipient,
       replyTo: options.replyTo || undefined,
       subject: options.subject.replace(/[\r\n]/g, " "),

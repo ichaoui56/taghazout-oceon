@@ -65,7 +65,11 @@
   display: grid;
   gap: .2rem;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.transfer-sidebar__nav::-webkit-scrollbar {
+  display: none;
 }
 
 .transfer-sidebar__group {
