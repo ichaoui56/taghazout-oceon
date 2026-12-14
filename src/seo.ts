@@ -36,11 +36,11 @@ export const siteSeoSettingKey = "site-seo-v1";
 
 export function getDefaultSiteSeoSettings(): SiteSeoSettings {
   return {
-    siteName: "Morocco Journeys",
+    siteName: "Taghazout Oceons",
     siteUrl: "https://taghazoutoceon.com",
-    titleTemplate: "%s | Morocco Journeys",
-    titleEn: "Morocco Journeys — Every arrival, considered.",
-    titleFr: "Morocco Journeys — Chaque arrivée, pensée avec soin.",
+    titleTemplate: "%s | Taghazout Oceons",
+    titleEn: "Taghazout Oceons — Every arrival, considered.",
+    titleFr: "Taghazout Oceons — Chaque arrivée, pensée avec soin.",
     descriptionEn: "A thoughtful Morocco concierge for seamless airport transfers, handpicked stays and unforgettable local experiences.",
     descriptionFr: "Une conciergerie marocaine attentive pour vos transferts aéroport, hébergements choisis et expériences locales inoubliables.",
     keywordsEn: "Morocco travel, Morocco concierge, Agadir transfers, Taghazout experiences",
@@ -53,8 +53,8 @@ export function getDefaultSiteSeoSettings(): SiteSeoSettings {
     journalTitleFr: "Le carnet de voyage du Maroc",
     journalDescriptionEn: "Local perspectives, thoughtful travel notes, and inspiration for a more considered journey through Morocco.",
     journalDescriptionFr: "Regards locaux, récits de voyage et inspirations pour découvrir le Maroc autrement.",
-    openGraphTitleEn: "Morocco Journeys — Every arrival, considered.",
-    openGraphTitleFr: "Morocco Journeys — Chaque arrivée, pensée avec soin.",
+    openGraphTitleEn: "Taghazout Oceons — Every arrival, considered.",
+    openGraphTitleFr: "Taghazout Oceons — Chaque arrivée, pensée avec soin.",
     openGraphDescriptionEn: "A thoughtful Morocco concierge for seamless airport transfers, handpicked stays and unforgettable local experiences.",
     openGraphDescriptionFr: "Une conciergerie marocaine attentive pour vos transferts aéroport, hébergements choisis et expériences locales inoubliables.",
     openGraphImage: "",
@@ -64,7 +64,7 @@ export function getDefaultSiteSeoSettings(): SiteSeoSettings {
     bingVerification: "",
     allowIndexing: true,
     allowFollowing: true,
-    organizationName: "Morocco Journeys",
+    organizationName: "Taghazout Oceons",
     organizationLogo: "",
     socialProfiles: [],
   };

@@ -37,7 +37,7 @@ export default function TransferDashboardLogin() {
   return (
     <main className="transfer-login">
       <div className="transfer-login__panel">
-        <a className="transfer-brand" href="/" aria-label="Morocco Journeys home">
+        <a className="transfer-brand" href="/" aria-label="Taghazout Oceons home">
           <span className="transfer-brand__mark">M</span>
           <span><strong>Morocco</strong><small>Journeys · Operations</small></span>
         </a>
@@ -72,7 +72,7 @@ export default function TransferDashboardLogin() {
       </div>
       <div className="transfer-login__image" aria-hidden="true">
         <div>
-          <span>Morocco Journeys</span>
+          <span>Taghazout Oceons</span>
           <p>Every arrival,<br />considered.</p>
         </div>
       </div>

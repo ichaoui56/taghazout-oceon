@@ -94,7 +94,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
               <p className="blog-detail__excerpt">{post.excerpt}</p>
               <div className="blog-detail__byline">
                 <span className="blog-detail__byline-mark" aria-hidden="true">M</span>
-                <span>Morocco Journeys</span>
+                <span>Taghazout Oceons</span>
                 <span aria-hidden="true">·</span>
                 <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, locale)}</time>
                 <span aria-hidden="true">·</span>

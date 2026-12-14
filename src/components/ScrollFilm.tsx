@@ -45,7 +45,7 @@ export default function ScrollFilm({ locale }: { locale: Locale }) {
 
   if (reduced) {
     return (
-      <section id="top" aria-label={translate(locale, "Morocco Journeys introduction")} className="scroll-film relative z-[50] isolate bg-ink">
+      <section id="top" aria-label={translate(locale, "Taghazout Oceons introduction")} className="scroll-film relative z-[50] isolate bg-ink">
         <div className="relative min-h-svh overflow-hidden">
           <img src={MEDIA.poster} alt="An aerial view of a private car approaching a Moroccan resort" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/25 to-transparent" />
@@ -123,7 +123,7 @@ export default function ScrollFilm({ locale }: { locale: Locale }) {
           <span className="block h-px w-10 bg-signal" /> {translate(locale, "Scroll to explore Morocco")}
         </div>
         <p className="absolute bottom-6 right-5 hidden text-right text-xs text-paper/70 md:block md:right-[4vw]">
-          Morocco Journeys.<br />{translate(locale, "Every arrival, considered.")}
+          Taghazout Oceons.<br />{translate(locale, "Every arrival, considered.")}
         </p>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cloud" style={{ opacity: clamp((p - 0.82) / 0.18) }} />

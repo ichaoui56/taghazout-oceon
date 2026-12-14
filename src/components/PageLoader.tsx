@@ -79,7 +79,7 @@ export default function PageLoader() {
       <div className="page-loader__cloud page-loader__cloud--four" aria-hidden="true" />
 
       <div className="page-loader__content">
-        <p className="page-loader__eyebrow">Morocco Journeys</p>
+        <p className="page-loader__eyebrow">Taghazout Oceons</p>
         <p className="page-loader__title">
           {leaving ? "Your journey awaits." : "Preparing your journey."}
         </p>

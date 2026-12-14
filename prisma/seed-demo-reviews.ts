@@ -79,8 +79,8 @@ const reviews = [
     name: "Léa Dubois",
     dateAdded: new Date("2026-09-28"),
     photoUrl: "https://i.pravatar.cc/150?img=48",
-    message: "Très belle expérience avec MH Traveling. Nous avons également pu organiser une sortie en quad. Tout était simple, rapide et bien organisé.",
-    messageFr: "Très belle expérience avec MH Traveling. Nous avons également pu organiser une sortie en quad. Tout était simple, rapide et bien organisé.",
+    message: "Très belle expérience avec Taghazout Oceon. Nous avons également pu organiser une sortie en quad. Tout était simple, rapide et bien organisé.",
+    messageFr: "Très belle expérience avec Taghazout Oceon. Nous avons également pu organiser une sortie en quad. Tout était simple, rapide et bien organisé.",
     rating: 5,
   },
   {
@@ -135,8 +135,8 @@ const reviews = [
     name: "Nadia El Fassi",
     dateAdded: new Date("2026-08-30"),
     photoUrl: "https://i.pravatar.cc/150?img=26",
-    message: "كانت تجربة رائعة مع MH Traveling. ساعدونا في تنظيم التنقلات والأنشطة وكانت جميع التفاصيل واضحة وسهلة.",
-    messageFr: "Une excellente expérience avec MH Traveling. Ils nous ont aidés à organiser les déplacements et les activités avec beaucoup de facilité.",
+    message: "كانت تجربة رائعة مع Taghazout Oceon. ساعدونا في تنظيم التنقلات والأنشطة وكانت جميع التفاصيل واضحة وسهلة.",
+    messageFr: "Une excellente expérience avec Taghazout Oceon. Ils nous ont aidés à organiser les déplacements et les activités avec beaucoup de facilité.",
     rating: 5,
   },
   {

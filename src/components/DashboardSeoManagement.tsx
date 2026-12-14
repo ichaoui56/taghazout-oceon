@@ -154,7 +154,7 @@ export default function DashboardSeoManagement({ initialSettings }: { initialSet
           <div className="dashboard-seo-grid">
             <label>Website / brand name<input value={settings.siteName} onChange={(event) => update("siteName", event.target.value)} maxLength={120} required /></label>
             <label>Website URL<input type="url" value={settings.siteUrl} onChange={(event) => update("siteUrl", event.target.value)} placeholder="https://example.com" required /></label>
-            <label className="is-wide">Title template<input value={settings.titleTemplate} onChange={(event) => update("titleTemplate", event.target.value)} maxLength={160} required /><small>Use %s for the page title, for example: %s | Morocco Journeys.</small></label>
+            <label className="is-wide">Title template<input value={settings.titleTemplate} onChange={(event) => update("titleTemplate", event.target.value)} maxLength={160} required /><small>Use %s for the page title, for example: %s | Taghazout Oceons.</small></label>
             <label>Default page title · English<input value={settings.titleEn} onChange={(event) => update("titleEn", event.target.value)} maxLength={180} required /></label>
             <label>Default page title · French<input value={settings.titleFr} onChange={(event) => update("titleFr", event.target.value)} maxLength={180} required /></label>
             <label>Meta description · English<textarea value={settings.descriptionEn} onChange={(event) => update("descriptionEn", event.target.value)} maxLength={320} rows={3} required /><small>{settings.descriptionEn.length}/320 characters</small></label>
