@@ -89,6 +89,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${bodyFont.variable} ${displayFont.variable}`}>
       <head>
+        <meta name="google-site-verification" content="JCj_3KIM0E1kcEqJ1Q5UEy8kpQuADaYRk-oY1cUntzg" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
       </head>
